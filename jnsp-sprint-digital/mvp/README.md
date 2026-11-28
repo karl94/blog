@@ -107,13 +107,20 @@ Voir [`backend/db/schema.sql`](./backend/db/schema.sql).
 | POST | `/api/agent/demandes/:numero/remettre` | agent du guichet | Clôture |
 | POST | `/api/agent/guichet` | agent | Dépôt pour un usager `{ telephone, nom, procedure_id }` |
 | GET | `/api/stats` | agent, admin | Indicateurs de pilotage |
+| PATCH | `/api/moi` | connecté | Préférences : nom, canal des alertes (`sms` ou `whatsapp`), langue |
+| GET | `/api/notifications` | connecté | Centre des alertes de l'usager (50 dernières) |
+| GET | `/api/services` | public | Liste des services (guichets, instructeurs) |
+| POST | `/api/admin/procedures` | admin | Paramétrer une nouvelle démarche : `{ code, nom, description, pieces[], etapes[{ nom, service_id, sla_jours }] }` |
+| POST | `/api/admin/verifier-retards` | admin | Déclenche l'escalade des dossiers en retard (aussi exécutée automatiquement chaque heure) |
+
+`POST /api/demandes` accepte aussi `beneficiaire` (demande faite pour le compte d'un tiers : orphelins, proche). `POST /api/auth/verifier` accepte `consentement: true` (horodaté). Les demandes de code SMS sont limitées à 3 par numéro et par tranche de 10 minutes.
 
 ### Tests
 ```bash
 createdb -O suivo suivo_test
 cd backend && npm test
 ```
-7 scénarios de bout en bout (OTP, catalogue, parcours complet avec pièce manquante, relance, rejet, guichet, journal immuable, droits d'accès, statistiques). Le parcours complet a aussi été joué dans un navigateur headless : voir les captures dans [`../assets/captures`](../assets/captures).
+11 scénarios de bout en bout (dont limitation des codes SMS, représentant légal, préférences d'alerte, paramétrage d'une démarche, escalade automatique) (OTP, catalogue, parcours complet avec pièce manquante, relance, rejet, guichet, journal immuable, droits d'accès, statistiques). Le parcours complet a aussi été joué dans un navigateur headless : voir les captures dans [`../assets/captures`](../assets/captures).
 
 ## Passer en production (feuille de route technique)
 1. Passerelle SMS/WhatsApp réelle (adaptateur `src/notify.js`), `DEMO_MODE=false`, secret JWT fort.

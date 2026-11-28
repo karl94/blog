@@ -1,0 +1,56 @@
+[
+  {
+    "paire": "Texte vert 700 sur blanc",
+    "ratio": 7.57,
+    "AA_texte": true,
+    "AA_grand_texte": true
+  },
+  {
+    "paire": "Blanc sur vert 700",
+    "ratio": 7.57,
+    "AA_texte": true,
+    "AA_grand_texte": true
+  },
+  {
+    "paire": "Blanc sur vert 900",
+    "ratio": 13.91,
+    "AA_texte": true,
+    "AA_grand_texte": true
+  },
+  {
+    "paire": "Texte 900 sur blanc",
+    "ratio": 17.85,
+    "AA_texte": true,
+    "AA_grand_texte": true
+  },
+  {
+    "paire": "Orange 700 sur blanc",
+    "ratio": 5.61,
+    "AA_texte": true,
+    "AA_grand_texte": true
+  },
+  {
+    "paire": "Orange 700 sur orange 50",
+    "ratio": 5.18,
+    "AA_texte": true,
+    "AA_grand_texte": true
+  },
+  {
+    "paire": "Rouge retard sur fond retard",
+    "ratio": 5.91,
+    "AA_texte": true,
+    "AA_grand_texte": true
+  },
+  {
+    "paire": "Gris 600 sur blanc",
+    "ratio": 7.58,
+    "AA_texte": true,
+    "AA_grand_texte": true
+  },
+  {
+    "paire": "Orange 500 sur blanc (décor seulement)",
+    "ratio": 2.45,
+    "AA_texte": false,
+    "AA_grand_texte": false
+  }
+]

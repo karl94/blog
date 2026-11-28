@@ -19,6 +19,7 @@ const COMPTES_DEMO = [
 export default function Connexion() {
   const [telephone, setTelephone] = useState('');
   const [nom, setNom] = useState('');
+  const [consentement, setConsentement] = useState(false);
   const [code, setCode] = useState('');
   const [etape, setEtape] = useState(1);
   const [info, setInfo] = useState('');
@@ -38,7 +39,7 @@ export default function Connexion() {
   async function verifier(e) {
     e.preventDefault(); setErreur('');
     try {
-      const r = await api('/auth/verifier', { method: 'POST', body: { telephone, code, nom } });
+      const r = await api('/auth/verifier', { method: 'POST', body: { telephone, code, nom, consentement } });
       connexion(r.token, r.utilisateur);
       nav(r.utilisateur.role === 'usager' ? '/mes-dossiers' : '/agent');
     } catch (err) { setErreur(err.message); }
@@ -58,7 +59,11 @@ export default function Connexion() {
             <label className="etiquette" htmlFor="nom">Nom et prénoms (première connexion)</label>
             <input id="nom" className="champ" value={nom} onChange={(e) => setNom(e.target.value)} />
           </div>
-          <button className="btn-primaire w-full">Recevoir mon code</button>
+          <label className="flex items-start gap-3 text-sm text-slate-700">
+            <input type="checkbox" className="mt-0.5 h-5 w-5 accent-vert-700" checked={consentement} onChange={(e) => setConsentement(e.target.checked)} required />
+            J'accepte que mon numéro et mes dossiers servent uniquement au suivi de mes démarches.
+          </label>
+          <button className="btn-primaire w-full" disabled={!consentement}>Recevoir mon code</button>
         </form>
       ) : (
         <form onSubmit={verifier} className="carte space-y-3">

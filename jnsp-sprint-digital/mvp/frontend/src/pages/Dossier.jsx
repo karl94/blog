@@ -38,6 +38,7 @@ export default function Dossier() {
         </p>
       )}
       <Resume d={d} />
+      {d.beneficiaire && <p className="rounded-xl bg-vert-50 px-4 py-2 text-sm text-vert-900">Demande faite pour le compte de : <b>{d.beneficiaire}</b></p>}
       {estAgent && d.usager_telephone && <p className="text-sm text-slate-600">Usager : {d.usager} · {d.usager_telephone}</p>}
 
       {/* Actions usager */}
@@ -46,6 +47,7 @@ export default function Dossier() {
           <label htmlFor="rep" className="etiquette">Votre réponse au service</label>
           <textarea id="rep" className="champ" rows={3} value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Ex. : pièce déposée au guichet le 12/11, ou précisions…" required />
           <button className="btn-alerte w-full">Envoyer ma réponse</button>
+          <p className="text-xs text-slate-600">Joindre une photo de la pièce : <span className="font-semibold text-orange-700">prévu</span>. En attendant, déposez-la au guichet.</p>
         </form>
       )}
       {!estAgent && actif && (
@@ -54,6 +56,14 @@ export default function Dossier() {
             {d.peut_relancer ? 'Le délai prévu est dépassé : vous pouvez alerter le service responsable.' : 'La relance est possible uniquement si le délai de l\'étape est dépassé (1 fois / 48 h).'}
           </p>
           <button className="btn-secondaire" disabled={!d.peut_relancer} onClick={() => action(`/demandes/${d.numero}/relancer`, undefined, 'Relance envoyée.')}>Relancer</button>
+        </div>
+      )}
+
+      {!estAgent && d.statut === 'PRET' && (
+        <div className="carte space-y-2 border-vert-600">
+          <h3 className="font-semibold">Préparer votre passage</h3>
+          <ul className="list-inside list-disc text-sm text-slate-700"><li>Votre pièce d'identité</li><li>Votre numéro de suivi ({d.numero}) ou le reçu</li></ul>
+          <button className="btn-secondaire w-full" disabled>Prendre rendez-vous — prévu</button>
         </div>
       )}
 

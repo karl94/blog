@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900"><g transform="translate(160,40) scale(0.94)">
+  <rect width="512" height="512" rx="120" fill="#17603C"/>
+  <path d="M130 372 C 130 300, 256 330, 256 256 S 382 212, 382 140" stroke="#8FCBA8" stroke-width="26" fill="none" stroke-linecap="round"/>
+  <circle cx="130" cy="372" r="36" fill="#FFFFFF"/>
+  <circle cx="256" cy="256" r="36" fill="#FFFFFF"/>
+  <circle cx="382" cy="140" r="48" fill="#F28C28" stroke="#17603C" stroke-width="12"/></g>
+    <text x="400" y="760" text-anchor="middle" font-family="Inter" font-weight="800" font-size="200" letter-spacing="-5" fill="#0C3320">SUIVO</text>
+    <text x="400" y="850" text-anchor="middle" font-family="Inter" font-weight="500" font-size="52" fill="#17603C">Votre dossier, suivi comme un colis</text></svg>

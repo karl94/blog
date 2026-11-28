@@ -1,13 +1,18 @@
 // Client HTTP minimal vers l'API SUIVO
 export async function api(chemin, { method = 'GET', body, token } = {}) {
-  const res = await fetch(`/api${chemin}`, {
-    method,
-    headers: {
-      ...(body ? { 'Content-Type': 'application/json' } : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  let res;
+  try {
+    res = await fetch(`/api${chemin}`, {
+      method,
+      headers: {
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new Error('Connexion impossible. Vérifiez votre réseau, puis réessayez.');
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.erreur || `Erreur ${res.status}`);
   return data;

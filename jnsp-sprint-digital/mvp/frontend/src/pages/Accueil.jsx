@@ -27,10 +27,12 @@ export default function Accueil() {
           <label htmlFor="num" className="sr-only">Numéro de dossier</label>
           <input id="num" className="champ text-slate-900" placeholder="Ex. SUI-2026-000001" value={numero}
             onChange={(e) => setNumero(e.target.value)} autoComplete="off" />
-          <button className="btn bg-orange-500 text-white hover:bg-orange-600">Suivre</button>
+          <button className="btn bg-orange-500 font-bold text-vert-900 hover:bg-orange-600">Suivre</button>
         </form>
         <p className="mt-3 text-sm text-vert-100">
-          Pas de smartphone ? Composez <strong>*XXX#</strong> (USSD) ou demandez au guichet.
+          Pas de smartphone ? Un SMS vous informe à chaque étape (code USSD prévu).{' '}
+          <Link to="/scanner" className="font-semibold text-white underline">Scanner un reçu</Link> ·{' '}
+          <Link to="/bienvenue" className="font-semibold text-white underline">Découvrir SUIVO</Link>
         </p>
       </section>
 

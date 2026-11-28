@@ -1,0 +1,154 @@
+[
+ [
+  "01-bienvenue-1",
+  "Introduction (1/3)"
+ ],
+ [
+  "02-bienvenue-3",
+  "Introduction (3/3) : même sans smartphone"
+ ],
+ [
+  "03-langue",
+  "Choix de la langue"
+ ],
+ [
+  "04-accueil",
+  "Accueil"
+ ],
+ [
+  "05-suivi-public",
+  "Suivi sans compte (nom masqué)"
+ ],
+ [
+  "06-scanner",
+  "Scanner le QR du reçu"
+ ],
+ [
+  "07-connexion",
+  "Connexion : saisie du code reçu par SMS"
+ ],
+ [
+  "08-connexion-numero",
+  "Connexion : numéro et consentement"
+ ],
+ [
+  "09-mes-dossiers",
+  "Mes dossiers"
+ ],
+ [
+  "10-mes-dossiers-filtre",
+  "Mes dossiers : filtre « Action requise »"
+ ],
+ [
+  "11-etat-vide",
+  "État : aucun dossier"
+ ],
+ [
+  "12-etat-chargement",
+  "État : chargement"
+ ],
+ [
+  "13-etat-erreur",
+  "État : erreur réseau"
+ ],
+ [
+  "14-etat-hors-ligne",
+  "État : hors connexion"
+ ],
+ [
+  "15-demarches",
+  "Catalogue des démarches"
+ ],
+ [
+  "16-fiche-demarche",
+  "Fiche d'une démarche"
+ ],
+ [
+  "17-nouvelle-1-demarche",
+  "Nouvelle demande 1/3 : démarche"
+ ],
+ [
+  "18-nouvelle-2-pieces",
+  "Nouvelle demande 2/3 : pièces et bénéficiaire"
+ ],
+ [
+  "19-nouvelle-3-confirmation",
+  "Nouvelle demande 3/3 : vérification"
+ ],
+ [
+  "20-depot-confirmation",
+  "Confirmation : numéro, QR, partage WhatsApp"
+ ],
+ [
+  "21-detail-dossier",
+  "Détail d'un dossier (pour le compte des orphelins)"
+ ],
+ [
+  "22-action-requise",
+  "Action requise : pièce manquante"
+ ],
+ [
+  "23-relance",
+  "Relance d'un dossier en retard"
+ ],
+ [
+  "24-finalise",
+  "Dossier finalisé : préparer son passage"
+ ],
+ [
+  "25-suivis-proche",
+  "Dossiers suivis pour un proche"
+ ],
+ [
+  "26-notifications",
+  "Centre des alertes"
+ ],
+ [
+  "27-profil",
+  "Profil, alertes, accessibilité, données"
+ ],
+ [
+  "28-grande-police",
+  "Option grande police"
+ ],
+ [
+  "29-aide",
+  "Aide et guichets"
+ ],
+ [
+  "30-agent-file",
+  "Agent : file de travail triée par urgence"
+ ],
+ [
+  "31-agent-scanner",
+  "Agent : scan du QR d'un dossier papier"
+ ],
+ [
+  "32-agent-actions",
+  "Agent : valider, demander une pièce, rejeter"
+ ],
+ [
+  "33-agent-guichet-recu",
+  "Guichet : dépôt et reçu QR"
+ ],
+ [
+  "34-agent-remise",
+  "Agent : remise et clôture du dossier"
+ ],
+ [
+  "35-pilotage",
+  "Chef de service : tableau de bord"
+ ],
+ [
+  "36-ussd",
+  "USSD (prévu)"
+ ],
+ [
+  "37-sms",
+  "Modèles de SMS"
+ ],
+ [
+  "38-recu-ticket",
+  "Reçu de dépôt (ticket 58 mm)"
+ ]
+]

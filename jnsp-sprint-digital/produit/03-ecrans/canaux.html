@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>SUIVO — Canaux sans smartphone</title>
+<style>
+  body { margin: 0; padding: 24px; background: #F8FAFC; font-family: Inter, Arial, sans-serif; color: #0F172A; display: flex; gap: 32px; align-items: flex-start }
+  .bloc { width: 360px }
+  h2 { font-size: 18px; color: #17603C; margin: 0 0 12px }
+  p.note { font-size: 13px; color: #475569 }
+  /* Téléphone basique : écran USSD */
+  .basique { background: #1F2937; border-radius: 40px 40px 28px 28px; padding: 28px 22px 26px; width: 260px; margin: 0 auto }
+  .ecran { background: #C7D9B7; border-radius: 6px; padding: 10px; font-family: "DejaVu Sans Mono", monospace; font-size: 13px; line-height: 1.35; min-height: 190px; white-space: pre-wrap; color: #10210F }
+  .touches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px }
+  .touches span { background: #374151; color: #E5E7EB; border-radius: 10px; text-align: center; padding: 7px 0; font-size: 14px }
+  .etapes { display: flex; gap: 10px; margin-top: 14px } .etapes .ecran { font-size: 11px; min-height: 120px; flex: 1 }
+  /* SMS */
+  .sms { background: #fff; border-radius: 24px; border: 10px solid #111827; padding: 14px; height: 640px; overflow: hidden }
+  .sms .tete { text-align: center; font-weight: 700; padding-bottom: 8px; border-bottom: 1px solid #E2E8F0; margin-bottom: 10px }
+  .bulle { background: #F1F5F9; border-radius: 14px 14px 14px 4px; padding: 9px 11px; font-size: 13px; line-height: 1.35; margin-bottom: 9px; max-width: 88% }
+  .bulle i { display: block; font-style: normal; font-size: 11px; color: #64748B; margin-top: 3px }
+  .bulle.alerte { background: #FFF4EA; border: 1px solid #F28C28 }
+  .bulle.fin { background: #EEF6F1; border: 1px solid #17603C }
+  /* Reçu ticket 58 mm */
+  .ticket { width: 230px; margin: 0 auto; background: #fff; padding: 16px 14px; font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; line-height: 1.45; box-shadow: 0 4px 14px rgba(0,0,0,.12); text-align: center }
+  .ticket img.logo { width: 120px } .ticket .num { font-size: 17px; font-weight: 700; margin: 6px 0 } .ticket hr { border: 0; border-top: 1px dashed #94A3B8; margin: 8px 0 }
+  .ticket .g { text-align: left } .ticket img.qr { width: 120px; height: 120px }
+</style>
+</head>
+<body>
+  <section class="bloc" id="ussd">
+    <h2>Parcours USSD (prévu)</h2>
+    <div class="basique">
+      <div class="ecran">SUIVO
+1. Suivre un dossier
+2. Mes dossiers
+3. Aide / guichets
+0. Quitter
+
+Répondre :</div>
+      <div class="touches"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>*</span><span>0</span><span>#</span></div>
+    </div>
+    <div class="etapes">
+      <div class="ecran">Numéro du dossier
+(ex. 000001) :
+
+000001</div>
+      <div class="ecran">SUI-2026-000001
+Étape 2/3
+Liquidation des
+droits. En retard.
+1. Relancer
+0. Retour</div>
+    </div>
+    <p class="note">Chaque écran tient en 182 caractères maximum. Fonctionne sur tous les téléphones, sans internet.</p>
+  </section>
+
+  <section class="bloc" id="sms">
+    <h2>Modèles de SMS (≤ 160 caractères)</h2>
+    <div class="sms">
+      <div class="tete">SUIVO</div>
+      <div class="bulle">SUIVO: dossier SUI-2026-000001 enregistré (capital décès). Suivi: suivo.ci/s/000001<i>Dépôt</i></div>
+      <div class="bulle alerte">SUIVO SUI-2026-000001: action requise - merci de fournir les extraits d'acte de naissance des orphelins.<i>Action requise</i></div>
+      <div class="bulle">SUIVO SUI-2026-000001: étape 2/3 « Liquidation des droits » (Ministère de la Fonction Publique).<i>Changement d'étape</i></div>
+      <div class="bulle alerte">SUIVO SUI-2026-000001: le délai de l'étape « Liquidation des droits » est dépassé. Le service a été alerté.<i>Retard</i></div>
+      <div class="bulle fin">SUIVO SUI-2026-000001: votre dossier est finalisé. Rendez-vous: service des paiements, Trésor public.<i>Dossier finalisé</i></div>
+    </div>
+  </section>
+
+  <section class="bloc" id="recu">
+    <h2>Reçu de dépôt (ticket 58 mm)</h2>
+    <div class="ticket">
+      <img class="logo" src="../02-identite/logo/suivo-logo-horizontal.svg" alt="SUIVO">
+      <hr>
+      <div>REÇU DE DÉPÔT</div>
+      <div class="num">SUI-2026-000001</div>
+      <div>Capital décès<br>(orphelins d'un fonctionnaire)</div>
+      <hr>
+      <div class="g">Déposé le : 22/10/2026 09:41<br>Guichet de la Fonction publique<br>Agent : Mme Traoré</div>
+      <hr>
+      <img class="qr" id="qr" alt="QR code du dossier">
+      <div>Suivez votre dossier :<br>suivo.ci · SMS à chaque étape</div>
+      <hr>
+      <div style="font-size:10px">Conservez ce reçu. Ne payez<br>personne pour suivre votre dossier.</div>
+    </div>
+  </section>
+</body>
+</html>

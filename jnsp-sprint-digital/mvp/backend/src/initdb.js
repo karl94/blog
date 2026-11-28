@@ -36,11 +36,11 @@ const PIECES = {
 };
 const SLA = { 1: [1, 1], 2: [3, 10, 5], 3: [5, 20, 5], 4: [3, 10, 7], 5: [1, 3] };
 
-async function scenario(c, { telephone, nom, procedureId, canal = 'en_ligne', etapesValidees = 0, fin = null, durees = [], ilYa }) {
+async function scenario(c, { telephone, nom, procedureId, canal = 'en_ligne', etapesValidees = 0, fin = null, durees = [], ilYa, beneficiaire = null }) {
   const { rows: [u] } = await c.query(
     `INSERT INTO utilisateurs (telephone, nom) VALUES ($1, $2) ON CONFLICT (telephone) DO UPDATE SET nom = utilisateurs.nom RETURNING id`,
     [telephone, nom]);
-  const numero = await D.creer(c, { usagerId: u.id, procedureId, canal });
+  const numero = await D.creer(c, { usagerId: u.id, procedureId, canal, beneficiaire });
   for (let i = 0; i < etapesValidees; i += 1) {
     const d = await D.charger(c, numero);
     await D.valider(c, numero, await agentDuService(c, d.etape.service_id));
@@ -85,7 +85,7 @@ async function main() {
     await c.query('ALTER TABLE evenements DISABLE TRIGGER evenements_no_update');
     // Dossiers d'Awa (compte démo usager 0700000001)
     const awa = { telephone: '0700000001', nom: 'Awa Koné' };
-    const n1 = await scenario(c, { ...awa, procedureId: 2, etapesValidees: 1, durees: [3], ilYa: 21 }); // capital décès : liquidation en retard
+    const n1 = await scenario(c, { ...awa, procedureId: 2, etapesValidees: 1, durees: [3], ilYa: 21, beneficiaire: 'Les enfants mineurs de feu M. Koné' }); // capital décès : liquidation en retard
     const n2 = await scenario(c, { ...awa, procedureId: 1, etapesValidees: 2, durees: [1, 1], ilYa: 3 });  // acte de naissance prêt
     const n3 = await scenario(c, { ...awa, procedureId: 4, fin: 'piece', ilYa: 1 });                      // titre foncier : pièce manquante
 

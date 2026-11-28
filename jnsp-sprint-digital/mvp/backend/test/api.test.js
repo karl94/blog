@@ -1,5 +1,6 @@
 // Tests de bout en bout de l'API (base PostgreSQL dédiée : suivo_test)
 process.env.NODE_ENV = 'test';
+process.env.OTP_MAX_PAR_FENETRE = '6';
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL || 'postgres://suivo:suivo@localhost:5432/suivo_test';
 
 const { test, before, after } = require('node:test');
@@ -156,4 +157,60 @@ test('guichet : dépôt pour un usager sans compte + journal immuable + statisti
 
 test('dossier inconnu → 404', async () => {
   await api.get('/api/suivi/SUI-2026-999999').expect(404);
+});
+
+test('limitation des codes SMS : au-delà de la limite, 429', async () => {
+  const tel = '0708080808';
+  for (let i = 0; i < 6; i += 1) await api.post('/api/auth/otp').send({ telephone: tel }).expect(200);
+  await api.post('/api/auth/otp').send({ telephone: tel }).expect(429);
+});
+
+test('préférences, représentant légal et centre de notifications', async () => {
+  const u = await connexion('0709090909', 'Aminata Touré');
+  await api.patch('/api/moi').set(u.h).send({ canal_prefere: 'pigeon' }).expect(400);
+  await api.patch('/api/moi').set(u.h).send({ canal_prefere: 'whatsapp', langue: 'fr' }).expect(200);
+  const moi = await api.get('/api/moi').set(u.h).expect(200);
+  assert.equal(moi.body.canal_prefere, 'whatsapp');
+
+  const { body: { numero } } = await api.post('/api/demandes').set(u.h)
+    .send({ procedure_id: 2, beneficiaire: 'Les enfants de feu M. Touré' }).expect(201);
+  const detail = await api.get(`/api/demandes/${numero}`).set(u.h).expect(200);
+  assert.equal(detail.body.beneficiaire, 'Les enfants de feu M. Touré');
+  const pub = await api.get(`/api/suivi/${numero}`).expect(200);
+  assert.equal(pub.body.beneficiaire, undefined);
+
+  const notifs = await api.get('/api/notifications').set(u.h).expect(200);
+  assert.ok(notifs.body.length >= 1);
+  assert.equal(notifs.body[0].canal, 'whatsapp');
+  assert.equal(notifs.body[0].numero, numero);
+});
+
+test('administration : paramétrer une démarche sans développement', async () => {
+  const admin = await connexion('0700000099');
+  const usager = await connexion('0709090909');
+  const demarche = { code: 'LEGALISATION', nom: 'Légalisation de document', pieces: ['Document original'], etapes: [{ nom: 'Vérification', service_id: 1, sla_jours: 1 }, { nom: 'Signature', service_id: 2, sla_jours: 1 }] };
+  await api.post('/api/admin/procedures').set(usager.h).send(demarche).expect(403);
+  await api.post('/api/admin/procedures').set(admin.h).send({ ...demarche, etapes: [] }).expect(400);
+  await api.post('/api/admin/procedures').set(admin.h).send({ ...demarche, etapes: [{ nom: 'X', service_id: 999, sla_jours: 1 }] }).expect(400);
+  await api.post('/api/admin/procedures').set(admin.h).send(demarche).expect(201);
+  await api.post('/api/admin/procedures').set(admin.h).send(demarche).expect(409);
+  const cat = await api.get('/api/procedures').expect(200);
+  const leg = cat.body.find((p) => p.code === 'LEGALISATION');
+  assert.equal(leg.etapes.length, 2);
+  assert.equal(leg.delai_total_jours, 2);
+});
+
+test('escalade automatique : une seule alerte par étape en retard', async () => {
+  const admin = await connexion('0700000099');
+  const u = await connexion('0707070707');
+  const { body: { numero } } = await api.post('/api/demandes').set(u.h).send({ procedure_id: 1 }).expect(201);
+  await pool.query("UPDATE demandes SET etape_echeance = now() - interval '2 days' WHERE numero = $1", [numero]);
+  const r1 = await api.post('/api/admin/verifier-retards').set(admin.h).expect(200);
+  assert.ok(r1.body.alertes >= 1);
+  await api.post('/api/admin/verifier-retards').set(admin.h).expect(200);
+  const { rows } = await pool.query(
+    "SELECT count(*)::int AS n FROM evenements e JOIN demandes d ON d.id = e.demande_id WHERE d.numero = $1 AND e.type = 'ALERTE_RETARD'", [numero]);
+  assert.equal(rows[0].n, 1);
+  const v = await api.get(`/api/demandes/${numero}`).set(u.h).expect(200);
+  assert.ok(v.body.historique.some((e) => e.type === 'ALERTE_RETARD'));
 });

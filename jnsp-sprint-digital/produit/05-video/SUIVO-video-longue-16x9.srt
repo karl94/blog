@@ -1,0 +1,67 @@
+1
+00:00:00,200 --> 00:00:05,800
+« Revenez la semaine prochaine. » Combien de fois l'avez-vous entendu ?
+
+2
+00:00:06,200 --> 00:00:14,800
+Pour savoir où en est un dossier, il faut souvent revenir au guichet : du temps, de l'argent, et aucune visibilité.
+
+3
+00:00:15,200 --> 00:00:23,800
+Awa a perdu son père, fonctionnaire. Elle demande le capital décès pour ses jeunes frères, sans jamais savoir où en est le dossier.
+
+4
+00:00:24,200 --> 00:00:31,800
+SUIVO : votre dossier administratif, suivi comme un colis.
+
+5
+00:00:32,200 --> 00:00:40,800
+Awa dépose sa demande en ligne, ou au guichet. Elle reçoit un numéro de suivi et un reçu avec QR code.
+
+6
+00:00:41,200 --> 00:00:49,800
+À tout moment, elle voit l'étape en cours, le service qui détient le dossier, et le délai restant.
+
+7
+00:00:50,200 --> 00:00:58,800
+S'il manque une pièce, elle est prévenue par SMS et répond à distance. Le délai est suspendu pendant ce temps.
+
+8
+00:00:59,200 --> 00:01:07,800
+Si le délai est dépassé, le service est alerté automatiquement, et Awa peut relancer en un clic.
+
+9
+00:01:08,200 --> 00:01:15,800
+Pour l'agent, une action égale un clic : valider, demander une pièce, ou rejeter avec un motif.
+
+10
+00:01:16,200 --> 00:01:23,800
+Quand le dossier est finalisé, Awa est prévenue. Elle ne se déplace qu'une seule fois.
+
+11
+00:01:24,200 --> 00:01:32,800
+Konan, planteur à Daloa, n'a pas de smartphone. Reçu au guichet, SMS à chaque étape : il suit le titre foncier de sa plantation.
+
+12
+00:01:33,200 --> 00:01:41,800
+Le chef de service voit les retards et les blocages. L'État mesure enfin les délais réels de ses services.
+
+13
+00:01:42,200 --> 00:01:50,800
+Ce qui est nouveau : un numéro de suivi pour toute démarche, même sur papier, qui relie les administrations sans remplacer leurs outils.
+
+14
+00:01:51,200 --> 00:01:58,800
+Simple pour chacun, accessible à tous : grande police, faible connexion, SMS, et bientôt les langues locales.
+
+15
+00:01:59,200 --> 00:02:07,800
+SUIVO n'est pas encore déployé. Sa faisabilité technique est établie ; il reste à finaliser la solution avant un pilote.
+
+16
+00:02:08,200 --> 00:02:15,800
+Nous proposons un pilote avec des administrations volontaires, pour mesurer ensemble les déplacements évités.
+
+17
+00:02:16,200 --> 00:02:22,800
+Pour qu'aucun Ivoirien n'ait plus à demander : « où en est mon dossier ? »

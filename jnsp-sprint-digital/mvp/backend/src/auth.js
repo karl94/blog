@@ -11,6 +11,19 @@ const hash = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const normaliserTel = (t) => String(t || '').replace(/[^\d+]/g, '');
 const telValide = (t) => /^(\+?225)?0?\d{8,10}$/.test(t);
 
+// Limitation : 3 codes par numéro toutes les 10 minutes (protège contre les abus et le coût des SMS)
+const OTP_FENETRE_MS = 10 * 60 * 1000;
+const OTP_MAX_PAR_FENETRE = Number(process.env.OTP_MAX_PAR_FENETRE || 3);
+const demandesOtp = new Map();
+function limiteAtteinte(telephone) {
+  const maintenant = Date.now();
+  const recents = (demandesOtp.get(telephone) || []).filter((t) => maintenant - t < OTP_FENETRE_MS);
+  if (recents.length >= OTP_MAX_PAR_FENETRE) { demandesOtp.set(telephone, recents); return true; }
+  recents.push(maintenant);
+  demandesOtp.set(telephone, recents);
+  return false;
+}
+
 async function demanderOtp(telephone) {
   const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
   await query(
@@ -52,4 +65,4 @@ function authentifie(req, res, next) {
 const exigeRole = (...roles) => (req, res, next) =>
   roles.includes(req.user.role) ? next() : res.status(403).json({ erreur: 'Accès refusé' });
 
-module.exports = { DEMO, demanderOtp, verifierOtp, signer, authentifie, exigeRole, normaliserTel, telValide };
+module.exports = { limiteAtteinte, DEMO, demanderOtp, verifierOtp, signer, authentifie, exigeRole, normaliserTel, telValide };

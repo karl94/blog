@@ -17,6 +17,7 @@ app.get('/api/sante', (req, res) => res.json({ ok: true, service: 'suivo-api' })
 app.post('/api/auth/otp', wrap(async (req, res) => {
   const telephone = auth.normaliserTel(req.body.telephone);
   if (!auth.telValide(telephone)) return res.status(400).json({ erreur: 'Numéro de téléphone invalide' });
+  if (auth.limiteAtteinte(telephone)) return res.status(429).json({ erreur: 'Trop de demandes de code. Réessayez dans quelques minutes.' });
   const code = await auth.demanderOtp(telephone);
   // En mode démo, le code est renvoyé pour permettre de tester sans passerelle SMS.
   return res.json({ envoye: true, ...(auth.DEMO ? { code_demo: code } : {}) });
@@ -27,10 +28,11 @@ app.post('/api/auth/verifier', wrap(async (req, res) => {
   const r = await auth.verifierOtp(telephone, req.body.code);
   if (!r.ok) return res.status(401).json({ erreur: r.erreur });
   const { rows } = await query(
-    `INSERT INTO utilisateurs (telephone, nom) VALUES ($1, $2)
-     ON CONFLICT (telephone) DO UPDATE SET nom = CASE WHEN utilisateurs.nom = '' THEN EXCLUDED.nom ELSE utilisateurs.nom END
+    `INSERT INTO utilisateurs (telephone, nom, consentement_le) VALUES ($1, $2, CASE WHEN $3 THEN now() END)
+     ON CONFLICT (telephone) DO UPDATE SET nom = CASE WHEN utilisateurs.nom = '' THEN EXCLUDED.nom ELSE utilisateurs.nom END,
+       consentement_le = COALESCE(utilisateurs.consentement_le, EXCLUDED.consentement_le)
      RETURNING id, telephone, nom, role, service_id`,
-    [telephone, (req.body.nom || '').trim()],
+    [telephone, (req.body.nom || '').trim(), req.body.consentement === true],
   );
   const user = rows[0];
   return res.json({ token: auth.signer(user), utilisateur: user });
@@ -38,9 +40,36 @@ app.post('/api/auth/verifier', wrap(async (req, res) => {
 
 app.get('/api/moi', auth.authentifie, wrap(async (req, res) => {
   const { rows } = await query(
-    `SELECT u.id, u.telephone, u.nom, u.role, u.service_id, s.nom AS service
+    `SELECT u.id, u.telephone, u.nom, u.role, u.service_id, u.canal_prefere, u.langue, u.consentement_le, s.nom AS service
        FROM utilisateurs u LEFT JOIN services s ON s.id = u.service_id WHERE u.id = $1`, [req.user.id]);
   res.json(rows[0]);
+}));
+
+// Préférences : nom, canal de notification, langue
+app.patch('/api/moi', auth.authentifie, wrap(async (req, res) => {
+  const { nom, canal_prefere: canal, langue } = req.body;
+  if (canal && !['sms', 'whatsapp'].includes(canal)) return res.status(400).json({ erreur: 'Canal inconnu' });
+  if (langue && !['fr', 'dioula', 'baoule'].includes(langue)) return res.status(400).json({ erreur: 'Langue inconnue' });
+  await query(
+    `UPDATE utilisateurs SET nom = COALESCE(NULLIF($2, ''), nom), canal_prefere = COALESCE($3, canal_prefere), langue = COALESCE($4, langue)
+      WHERE id = $1`,
+    [req.user.id, typeof nom === 'string' ? nom.trim().slice(0, 80) : null, canal || null, langue || null]);
+  res.json({ ok: true });
+}));
+
+// Centre de notifications de l'usager
+app.get('/api/notifications', auth.authentifie, wrap(async (req, res) => {
+  const { rows } = await query(
+    `SELECT n.id, n.canal, n.message, n.cree_le, d.numero
+       FROM notifications n JOIN utilisateurs u ON u.id = $1 AND u.telephone = n.telephone
+       LEFT JOIN demandes d ON d.id = n.demande_id
+      ORDER BY n.cree_le DESC, n.id DESC LIMIT 50`, [req.user.id]);
+  res.json(rows);
+}));
+
+app.get('/api/services', wrap(async (req, res) => {
+  const { rows } = await query('SELECT id, nom, organisme FROM services ORDER BY organisme, nom');
+  res.json(rows);
 }));
 
 // ---------------------------------------------------------------- Catalogue
@@ -69,7 +98,7 @@ app.get('/api/demandes', auth.authentifie, wrap(async (req, res) => {
 }));
 
 app.post('/api/demandes', auth.authentifie, wrap(async (req, res) => {
-  const numero = await tx((c) => D.creer(c, { usagerId: req.user.id, procedureId: Number(req.body.procedure_id) }));
+  const numero = await tx((c) => D.creer(c, { usagerId: req.user.id, procedureId: Number(req.body.procedure_id), beneficiaire: req.body.beneficiaire }));
   res.status(201).json({ numero });
 }));
 
@@ -193,11 +222,43 @@ app.get('/api/stats', ...agent, wrap(async (req, res) => {
   });
 }));
 
+// ---------------------------------------------------------------- Administration
+const admin = [auth.authentifie, auth.exigeRole('admin')];
+
+// Paramétrer une nouvelle démarche sans développement : étapes, services, délais, pièces
+app.post('/api/admin/procedures', ...admin, wrap(async (req, res) => {
+  const { code, nom, description = '', pieces = [], etapes = [] } = req.body;
+  if (!/^[A-Z0-9_]{3,40}$/.test(code || '')) return res.status(400).json({ erreur: 'Code invalide (majuscules, chiffres, _)' });
+  if (!nom || !Array.isArray(etapes) || !etapes.length) return res.status(400).json({ erreur: 'Nom et au moins une étape sont obligatoires' });
+  if (etapes.some((e) => !e.nom || !Number.isInteger(e.service_id) || !(Number(e.sla_jours) > 0))) {
+    return res.status(400).json({ erreur: 'Chaque étape demande un nom, un service et un délai positif' });
+  }
+  const id = await tx(async (c) => {
+    const { rows: [p] } = await c.query(
+      'INSERT INTO procedures (code, nom, description, pieces) VALUES ($1, $2, $3, $4) RETURNING id',
+      [code, nom.trim(), description.trim(), pieces.map(String)]);
+    for (const [i, e] of etapes.entries()) {
+      await c.query('INSERT INTO etapes (procedure_id, ordre, nom, service_id, sla_jours) VALUES ($1, $2, $3, $4, $5)',
+        [p.id, i + 1, e.nom.trim(), e.service_id, Number(e.sla_jours)]);
+    }
+    return p.id;
+  });
+  res.status(201).json({ id });
+}));
+
+// Déclenche l'escalade des dossiers en retard (aussi lancée automatiquement par le serveur)
+app.post('/api/admin/verifier-retards', ...admin, wrap(async (req, res) => {
+  const n = await tx((c) => D.verifierRetards(c));
+  res.json({ alertes: n });
+}));
+
 // ---------------------------------------------------------------- Erreurs
 app.use((req, res) => res.status(404).json({ erreur: 'Route inconnue' }));
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   if (err instanceof D.ErreurMetier) return res.status(err.status).json({ erreur: err.message });
+  if (err.code === '23505') return res.status(409).json({ erreur: 'Cet élément existe déjà' });
+  if (err.code === '23503') return res.status(400).json({ erreur: 'Référence inconnue (service ou procédure)' });
   console.error(err);
   return res.status(500).json({ erreur: 'Erreur interne' });
 });

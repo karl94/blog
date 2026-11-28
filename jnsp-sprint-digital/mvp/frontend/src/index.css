@@ -11,3 +11,10 @@
   .carte { @apply rounded-2xl border border-slate-200 bg-white p-4 shadow-sm; }
   .etiquette { @apply mb-1 block text-sm font-medium text-slate-700; }
 }
+
+/* Accessibilité : options choisies dans le profil */
+html.grande-police { font-size: 125%; }
+html.contraste body { background: #fff; }
+html.contraste .text-slate-500, html.contraste .text-slate-600 { color: #0f172a; }
+html.contraste .carte { border-color: #0f172a; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

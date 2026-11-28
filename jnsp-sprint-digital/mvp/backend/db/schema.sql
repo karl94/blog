@@ -40,6 +40,9 @@ CREATE TABLE utilisateurs (
   nom         TEXT NOT NULL DEFAULT '',
   role        role_utilisateur NOT NULL DEFAULT 'usager',
   service_id  INTEGER REFERENCES services(id),
+  canal_prefere TEXT NOT NULL DEFAULT 'sms' CHECK (canal_prefere IN ('sms', 'whatsapp')),
+  langue      TEXT NOT NULL DEFAULT 'fr',
+  consentement_le TIMESTAMPTZ,                          -- acceptation de la politique de confidentialité
   cree_le     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -66,6 +69,7 @@ CREATE TABLE demandes (
   message_attente  TEXT,
   motif_rejet      TEXT,
   derniere_relance TIMESTAMPTZ,
+  beneficiaire     TEXT,                                 -- demande faite pour le compte d'un tiers (orphelins, proche)
   cree_le          TIMESTAMPTZ NOT NULL DEFAULT now(),
   mis_a_jour_le    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -76,7 +80,7 @@ CREATE INDEX demandes_file_idx ON demandes (procedure_id, etape_ordre, statut);
 CREATE TABLE evenements (
   id           SERIAL PRIMARY KEY,
   demande_id   INTEGER NOT NULL REFERENCES demandes(id) ON DELETE CASCADE,
-  type         TEXT NOT NULL,   -- DEPOT | ETAPE_VALIDEE | PIECE_MANQUANTE | REPONSE_USAGER | RELANCE | PRET | RETIRE | REJET
+  type         TEXT NOT NULL,   -- DEPOT | ETAPE_VALIDEE | PIECE_MANQUANTE | REPONSE_USAGER | RELANCE | ALERTE_RETARD | PRET | RETIRE | REJET
   etape_ordre  INTEGER,
   acteur_id    INTEGER REFERENCES utilisateurs(id),
   commentaire  TEXT,

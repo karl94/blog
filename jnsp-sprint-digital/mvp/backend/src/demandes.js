@@ -25,7 +25,7 @@ async function etapesDe(client, procedureId) {
 async function charger(client, numero, { verrou = false } = {}) {
   const { rows } = await client.query(
     `SELECT d.*, p.nom AS procedure_nom, p.code AS procedure_code,
-            u.telephone AS usager_telephone, u.nom AS usager_nom
+            u.telephone AS usager_telephone, u.nom AS usager_nom, u.canal_prefere AS usager_canal
        FROM demandes d
        JOIN procedures p ON p.id = d.procedure_id
        JOIN utilisateurs u ON u.id = d.usager_id
@@ -47,23 +47,25 @@ async function journal(client, d, type, acteurId, commentaire = null, dansLesDel
   );
 }
 
-async function creer(client, { usagerId, procedureId, canal = 'en_ligne', acteurId }) {
+async function creer(client, { usagerId, procedureId, canal = 'en_ligne', acteurId, beneficiaire = null }) {
   const etapes = await etapesDe(client, procedureId);
   if (!etapes.length) throw new ErreurMetier(400, 'Procédure inconnue');
   const { rows: [{ n }] } = await client.query("SELECT nextval('demande_numero_seq') AS n");
   const numero = `SUI-${new Date().getFullYear()}-${String(n).padStart(6, '0')}`;
   const maintenant = new Date();
   const { rows: [d] } = await client.query(
-    `INSERT INTO demandes (numero, usager_id, procedure_id, canal, etape_debut, etape_echeance)
-     VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
-    [numero, usagerId, procedureId, canal, maintenant, ajouterJoursOuvres(maintenant, etapes[0].sla_jours)],
+    `INSERT INTO demandes (numero, usager_id, procedure_id, canal, etape_debut, etape_echeance, beneficiaire)
+     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
+    [numero, usagerId, procedureId, canal, maintenant, ajouterJoursOuvres(maintenant, etapes[0].sla_jours),
+      beneficiaire && String(beneficiaire).trim() ? String(beneficiaire).trim().slice(0, 120) : null],
   );
   await journal(client, d, 'DEPOT', acteurId ?? usagerId, canal === 'guichet' ? 'Dépôt au guichet' : 'Dépôt en ligne');
-  const { rows: [u] } = await client.query('SELECT telephone FROM utilisateurs WHERE id = $1', [usagerId]);
+  const { rows: [u] } = await client.query('SELECT telephone, canal_prefere FROM utilisateurs WHERE id = $1', [usagerId]);
   const delai = etapes.reduce((s, e) => s + e.sla_jours, 0);
   await notifier(client, {
     demandeId: d.id,
     telephone: u.telephone,
+    canal: u.canal_prefere,
     message: `SUIVO: dossier ${numero} enregistré. Délai prévu: ${delai} j ouvrés.`,
   });
   return numero;
@@ -93,6 +95,7 @@ async function valider(client, numero, user) {
     await notifier(client, {
       demandeId: d.id,
       telephone: d.usager_telephone,
+      canal: d.usager_canal,
       message: `SUIVO ${d.numero}: étape ${suivante.ordre}/${d.etapes.length} « ${suivante.nom} » (${suivante.service}).`,
     });
   } else {
@@ -101,6 +104,7 @@ async function valider(client, numero, user) {
     await notifier(client, {
       demandeId: d.id,
       telephone: d.usager_telephone,
+      canal: d.usager_canal,
       message: `SUIVO ${d.numero}: votre dossier est finalisé. Rendez-vous: ${d.etapes[0].service}, ${d.etapes[0].organisme}.`,
     });
   }
@@ -122,6 +126,7 @@ async function pieceManquante(client, numero, user, message) {
   await notifier(client, {
     demandeId: d.id,
     telephone: d.usager_telephone,
+    canal: d.usager_canal,
     message: `SUIVO ${d.numero}: action requise - ${message.trim()}`,
   });
 }
@@ -151,6 +156,7 @@ async function rejeter(client, numero, user, motif) {
   await notifier(client, {
     demandeId: d.id,
     telephone: d.usager_telephone,
+    canal: d.usager_canal,
     message: `SUIVO ${d.numero}: dossier rejeté. Motif: ${motif.trim()}`,
   });
 }
@@ -205,6 +211,7 @@ async function vue(client, d, { public: estPublic = false } = {}) {
       : null,
     message_attente: d.message_attente,
     motif_rejet: d.motif_rejet,
+    beneficiaire: estPublic ? undefined : d.beneficiaire,
     peut_relancer: actif && new Date(d.etape_echeance) < new Date()
       && (!d.derniere_relance || Date.now() - new Date(d.derniere_relance) >= RELANCE_DELAI_MS),
     etapes: d.etapes.map((e) => ({
@@ -221,6 +228,27 @@ async function vue(client, d, { public: estPublic = false } = {}) {
   };
 }
 
+// Escalade automatique : signale une fois par étape chaque dossier dont le délai est dépassé.
+async function verifierRetards(client) {
+  const { rows } = await client.query(
+    `SELECT d.numero FROM demandes d
+      WHERE d.statut IN ('SOUMIS', 'EN_COURS') AND d.etape_echeance < now()
+        AND NOT EXISTS (SELECT 1 FROM evenements e WHERE e.demande_id = d.id AND e.type = 'ALERTE_RETARD' AND e.etape_ordre = d.etape_ordre)`,
+  );
+  for (const { numero } of rows) {
+    const d = await charger(client, numero);
+    await journal(client, d, 'ALERTE_RETARD', null, `Délai dépassé — alerte envoyée à : ${d.etape.service}`);
+    await notifier(client, {
+      demandeId: d.id,
+      telephone: d.usager_telephone,
+      canal: d.usager_canal,
+      message: `SUIVO ${d.numero}: le délai de l'étape « ${d.etape.nom} » est dépassé. Le service a été alerté.`,
+    });
+  }
+  return rows.length;
+}
+
 module.exports = {
   ErreurMetier, ACTIFS, etapesDe, charger, creer, valider, pieceManquante, repondre, rejeter, remettre, relancer, vue,
+  verifierRetards,
 };
